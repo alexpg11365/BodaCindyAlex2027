@@ -120,6 +120,7 @@ function crearResumen_(ss) {
     ['Menús normales', '=COUNTIF(' + c + 'G2:G,"Normal")+COUNTIF(' + c + 'J2:J,"Normal")'],
     ['Menús vegetarianos', '=COUNTIF(' + c + 'G2:G,"Vegetariano")+COUNTIF(' + c + 'J2:J,"Vegetariano")'],
     ['Menús veganos', '=COUNTIF(' + c + 'G2:G,"Vegano")+COUNTIF(' + c + 'J2:J,"Vegano")'],
+    ['Menús infantiles', '=COUNTIF(' + c + 'G2:G,"Infantil")+COUNTIF(' + c + 'J2:J,"Infantil")'],
     ['Personas con alergias indicadas', '=COUNTA(' + c + 'F2:F)+COUNTA(' + c + 'I2:I)']
   ];
   r.getRange(1, 1, datos.length, 2).setValues(datos);
