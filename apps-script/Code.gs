@@ -112,21 +112,29 @@ function crearResumen_(ss) {
   const r = ss.getSheetByName('Resumen') || ss.insertSheet('Resumen');
   r.clear();
   const c = HOJA + '!';
+  // En hojas en español (y otros idiomas con coma decimal) las fórmulas separan con ";".
+  const s = separadorFormulas_(ss);
+  const contar = (valor) => '=COUNTIF(' + c + 'G2:G' + s + '"' + valor + '")+COUNTIF(' + c + 'J2:J' + s + '"' + valor + '")';
   const datos = [
     ['Resumen de confirmaciones', ''],
     ['Personas que vienen', '=SUM(' + c + 'E2:E)'],
-    ['Respuestas "Sí"', '=COUNTIF(' + c + 'D2:D,"Sí")'],
-    ['Respuestas "No"', '=COUNTIF(' + c + 'D2:D,"No")'],
-    ['Menús normales', '=COUNTIF(' + c + 'G2:G,"Normal")+COUNTIF(' + c + 'J2:J,"Normal")'],
-    ['Menús vegetarianos', '=COUNTIF(' + c + 'G2:G,"Vegetariano")+COUNTIF(' + c + 'J2:J,"Vegetariano")'],
-    ['Menús veganos', '=COUNTIF(' + c + 'G2:G,"Vegano")+COUNTIF(' + c + 'J2:J,"Vegano")'],
-    ['Menús infantiles', '=COUNTIF(' + c + 'G2:G,"Infantil")+COUNTIF(' + c + 'J2:J,"Infantil")'],
+    ['Respuestas "Sí"', '=COUNTIF(' + c + 'D2:D' + s + '"Sí")'],
+    ['Respuestas "No"', '=COUNTIF(' + c + 'D2:D' + s + '"No")'],
+    ['Menús normales', contar('Normal')],
+    ['Menús vegetarianos', contar('Vegetariano')],
+    ['Menús veganos', contar('Vegano')],
+    ['Menús infantiles', contar('Infantil')],
     ['Personas con alergias indicadas', '=COUNTA(' + c + 'F2:F)+COUNTA(' + c + 'I2:I)']
   ];
   r.getRange(1, 1, datos.length, 2).setValues(datos);
   r.getRange('A1').setFontWeight('bold').setFontSize(14);
   r.getRange(2, 2, datos.length - 1, 1).setFontWeight('bold');
   r.setColumnWidth(1, 260);
+}
+
+function separadorFormulas_(ss) {
+  const idioma = String(ss.getSpreadsheetLocale() || 'en').toLowerCase();
+  return /^(en|ja|ko|zh|th|he|iw|hi|ms|fil|tl)/.test(idioma) ? ',' : ';';
 }
 
 function buscarPorId_(hoja, id) {
