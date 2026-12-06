@@ -145,6 +145,15 @@ address{font-style:normal;margin:6px 0 18px}
 .form textarea{resize:vertical;min-height:84px}
 .form .sub{display:flex;flex-direction:column;gap:8px}
 .form .companion{border-left:3px solid var(--tablet);padding-left:14px;margin:2px 0 6px}
+.plusone-note{background:var(--paper-2);border:1.5px solid rgba(36,50,95,.35);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.plusone-note p{margin:0;font-size:15px}
+.wa-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.wa-item{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.wa-item small{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums;user-select:all}
+.form .btn.wa{margin-top:0;background:#25D366;color:#0b2e1a}
+.wa-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;flex:none}
+.form label.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:15px;cursor:pointer;padding:12px 14px;border:1.5px solid var(--line-dark);border-radius:4px;background:var(--paper-2)}
+.form label.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--indigo)}
 .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .form .btn:disabled{opacity:.6;cursor:wait}
 .form fieldset{border:0;padding:0;margin:4px 0 6px;display:flex;flex-wrap:wrap;gap:8px}
@@ -396,11 +405,28 @@ footer .fjp{font-family:var(--brush);font-size:22px;display:block;margin-bottom:
             <label class="opt"><input type="radio" name="acompanado" value="no" checked> No, vengo solo/a</label>
             <label class="opt"><input type="radio" name="acompanado" value="si"> Sí</label>
           </fieldset>
-          <div class="sub companion" id="acompFields" hidden>
-            <label for="acompNom">Nombre y apellidos de tu acompañante</label><input id="acompNom" type="text" maxlength="120">
-            <label for="acompAlerg">Sus alergias o intolerancias</label><input id="acompAlerg" type="text" maxlength="300" placeholder="Déjalo en blanco si no tiene">
-            <label for="acompMenu">Su menú</label>
-            <select id="acompMenu"><option>Normal</option><option>Vegetariano</option><option>Vegano</option></select>
+          <div class="sub plusone" id="plusOne" hidden>
+            <div class="plusone-note">
+              <p><b>Antes de apuntar a tu acompañante, háblalo con nosotros.</b></p>
+              <p>Nos hace mucha ilusión que en nuestra boda esté gente que conocemos, así que os pedimos que nos lo consultéis por WhatsApp antes de añadir a nadie. ¡Gracias por entenderlo!</p>
+              <div class="wa-row">
+                <div class="wa-item">
+                  <a class="btn wa" id="waAlex" href="https://wa.me/34608897687" target="_blank" rel="noopener"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c.3 1.6 1.9 3.6 3.6 4.4l1.2-1.1 1.8.9c-.2 1-1 1.6-2 1.5-2.8-.4-5.4-3-5.8-5.8-.1-1 .5-1.8 1.5-2l.9 1.8z"/></svg>Escribir a Alex</a>
+                  <small>+34 608 89 76 87</small>
+                </div>
+                <div class="wa-item">
+                  <a class="btn wa" id="waCindy" href="https://wa.me/34634150594" target="_blank" rel="noopener"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c.3 1.6 1.9 3.6 3.6 4.4l1.2-1.1 1.8.9c-.2 1-1 1.6-2 1.5-2.8-.4-5.4-3-5.8-5.8-.1-1 .5-1.8 1.5-2l.9 1.8z"/></svg>Escribir a Cindy</a>
+                  <small>+34 634 15 05 94</small>
+                </div>
+              </div>
+            </div>
+            <label class="check" for="hablado"><input type="checkbox" id="hablado"> <span>He hablado con Alex o con Cindy y me han confirmado que mi acompañante puede venir.</span></label>
+            <div class="sub companion" id="acompFields" hidden>
+              <label for="acompNom">Nombre y apellidos de tu acompañante</label><input id="acompNom" type="text" maxlength="120">
+              <label for="acompAlerg">Sus alergias o intolerancias</label><input id="acompAlerg" type="text" maxlength="300" placeholder="Déjalo en blanco si no tiene">
+              <label for="acompMenu">Su menú</label>
+              <select id="acompMenu"><option>Normal</option><option>Vegetariano</option><option>Vegano</option></select>
+            </div>
           </div>
           <label for="cancion">La canción que no puede faltar</label><input id="cancion" type="text" maxlength="150" placeholder="Artista y canción">
         </div>
@@ -486,9 +512,20 @@ const val = name => (form.querySelector(`input[name=${name}]:checked`) || {}).va
 function sync(){
   const si = val('asistencia') === 'si';
   $('siFields').hidden = !si;
-  $('acompFields').hidden = !(si && val('acompanado') === 'si');
+  const plus = si && val('acompanado') === 'si';
+  $('plusOne').hidden = !plus;
+  $('acompFields').hidden = !(plus && $('hablado').checked);
 }
 form.addEventListener('change', sync); sync();
+
+// Enlaces de WhatsApp con el mensaje ya escrito (incluye el nombre si ya lo ha puesto)
+function waLinks(){
+  const n = $('nom').value.trim();
+  const txt = who => `¡Hola ${who}! ${n ? 'Soy ' + n + '. ' : ''}Me gustaría ir a vuestra boda con acompañante, ¿os parece bien?`;
+  $('waAlex').href = 'https://wa.me/34608897687?text=' + encodeURIComponent(txt('Alex'));
+  $('waCindy').href = 'https://wa.me/34634150594?text=' + encodeURIComponent(txt('Cindy'));
+}
+$('nom').addEventListener('input', waLinks); waLinks();
 
 // Un identificador por invitado y dispositivo: si cambia su respuesta, se actualiza su fila en vez de duplicarla.
 function guestId(){
@@ -510,6 +547,7 @@ form.addEventListener('submit', async e => {
   if (!nombre) return showErr('Escribe tu nombre y apellidos para poder confirmar.', $('nom'));
   if (!asistencia) return showErr('Dinos si vienes o no.', form.querySelector('input[name=asistencia]'));
   const si = asistencia === 'si', acomp = si && val('acompanado') === 'si';
+  if (acomp && !$('hablado').checked) return showErr('Antes de apuntar a tu acompañante, háblalo con Alex o con Cindy por WhatsApp y marca la casilla de confirmación.', $('hablado'));
   if (acomp && !$('acompNom').value.trim()) return showErr('Escribe el nombre de tu acompañante.', $('acompNom'));
 
   const data = new URLSearchParams({
