@@ -9,6 +9,8 @@
 <meta property="og:description" content="Irasshaimase! Nos casamos en la Masia Cal Gitanet. Confirma tu asistencia aquí.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#2a1b12">
+<!-- La web tiene un solo diseño (claro): evita que el modo oscuro forzado de Chrome cambie los colores de las muestras -->
+<meta name="color-scheme" content="only light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='8' fill='%23f3e9d6' stroke='%23b8322a' stroke-width='5'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23b8322a' font-family='serif'%3E%E5%AF%BF%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +25,7 @@
   --body:"Zen Kaku Gothic New",system-ui,-apple-system,"Segoe UI",sans-serif;
   --brush:"Yuji Syuku","Hiragino Mincho ProN",serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  color-scheme:light;
+  color-scheme:only light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -119,7 +121,7 @@ address{font-style:normal;margin:6px 0 18px}
 .dc-tip p{margin:0}
 .chips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:18px 8px}
 .chips li{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:13px;line-height:1.25}
-.chips .dot{width:50px;height:50px;border-radius:50%;border:1.5px solid rgba(42,27,18,.28);position:relative;overflow:hidden;display:grid;place-items:center;background:var(--c,var(--paper-2));flex:none}
+.chips .dot{forced-color-adjust:none;width:50px;height:50px;border-radius:50%;border:1.5px solid rgba(42,27,18,.28);position:relative;overflow:hidden;display:grid;place-items:center;background:var(--c,var(--paper-2));flex:none}
 .chips .dot>svg{width:100%;height:100%}
 .chips.no .dot::after{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:2px;margin-left:-1px;background:var(--red);box-shadow:0 0 0 1px var(--paper-2);transform:rotate(45deg)}
 .chips.no .dot>svg.ico{width:34px;height:34px;color:#5a4a3e}
