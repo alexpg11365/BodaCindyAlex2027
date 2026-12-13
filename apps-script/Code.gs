@@ -9,9 +9,11 @@
  */
 
 // ===================== CONFIGURACIÓN =====================
-// El aviso por email llega siempre a la cuenta de Google que publica el script
-// y, además, a estos correos:
-const AVISAR_TAMBIEN_A = ['alexpg11365@gmail.com', 'cindyjm812@gmail.com'];
+// El aviso por email llega siempre a la cuenta de Google que publica el script.
+// Los demás correos que deban recibirlo NO se escriben aquí (este código es
+// público en GitHub): se guardan en Configuración del proyecto → Propiedades
+// del script, con la propiedad AVISAR_TAMBIEN_A y los correos separados por comas.
+// Ver CONFIGURAR-FORMULARIO.md.
 const ENVIAR_EMAIL = true;
 // ==========================================================
 
@@ -153,8 +155,14 @@ function limpiar_(v, max) {
   return s;
 }
 
+/** Correos adicionales guardados en las propiedades privadas del script. */
+function correosExtra_() {
+  const valor = PropertiesService.getScriptProperties().getProperty('AVISAR_TAMBIEN_A') || '';
+  return valor.split(',').map(function (c) { return c.trim(); }).filter(function (c) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c); });
+}
+
 function avisar_(fila, cambio) {
-  const destinatarios = [Session.getEffectiveUser().getEmail()].concat(AVISAR_TAMBIEN_A)
+  const destinatarios = [Session.getEffectiveUser().getEmail()].concat(correosExtra_())
     .filter((v, i, a) => v && a.indexOf(v) === i).join(',');
   if (!destinatarios) return;
   const [, , nombre, viene, personas, alergias, menu, acomp, acompAlergias, acompMenu, cancion, mensaje] = fila;

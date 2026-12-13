@@ -12,11 +12,12 @@ Las confirmaciones de la web se guardan en una hoja de Google Sheets vuestra y o
 1. En la hoja, menú **Extensiones → Apps Script**. Se abre el editor en otra pestaña.
 2. Borrad todo lo que haya en `Código.gs`.
 3. Abrid <https://raw.githubusercontent.com/alexpg11365/BodaCindyAlex2027/main/apps-script/Code.gs>, seleccionad todo, copiadlo y pegadlo en el editor.
-4. Opcional: si el email de aviso tiene que llegar también a otra cuenta (por ejemplo, la de Cindy), escribidla en esta línea:
-   ```js
-   const AVISAR_TAMBIEN_A = ['cindy@ejemplo.com'];
-   ```
-5. Pulsad el icono de guardar (💾).
+4. Pulsad el icono de guardar (💾).
+5. Para que el aviso por email llegue también a otras cuentas (por ejemplo, la de Cindy), **no las escribáis en el código**, que es público. Id a **Configuración del proyecto** (rueda dentada ⚙️ de la izquierda) → **Propiedades del script** → **Añadir propiedad del script**:
+   - **Propiedad:** `AVISAR_TAMBIEN_A`
+   - **Valor:** los correos separados por comas, por ejemplo `cindy@ejemplo.com, otro@ejemplo.com`
+
+   Pulsad **Guardar propiedades del script**. La cuenta que publica el script recibe el aviso siempre.
 
 ## 3. Preparar la hoja y dar permisos
 
