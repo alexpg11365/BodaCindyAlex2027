@@ -511,6 +511,15 @@ const RSVP_URL = 'https://script.google.com/macros/s/AKfycbzyyMrf5CfSVPYflK3fX2b
 const $ = id => document.getElementById(id);
 const form = $('form'), thanks = $('thanks'), err = $('err'), send = $('send');
 $('testing').hidden = !!RSVP_URL;
+const PAGINA_ABIERTA = Date.now();
+const FECHA_LIMITE = Date.parse('2027-07-25T23:59:59+02:00');
+const PLAZO_CERRADO = 'El plazo para confirmar terminó el 25 de julio de 2027. Si quieres decirnos algo, escríbenos por WhatsApp a Alex (+34 608 89 76 87) o a Cindy (+34 634 15 05 94).';
+// Pasada la fecha límite, el formulario se cierra
+if (Date.now() > FECHA_LIMITE){
+  form.hidden = true;
+  const cerrado = document.createElement('p'); cerrado.className = 'deadline'; cerrado.textContent = PLAZO_CERRADO;
+  form.after(cerrado);
+}
 
 const val = name => (form.querySelector(`input[name=${name}]:checked`) || {}).value || '';
 function sync(){
@@ -564,7 +573,8 @@ form.addEventListener('submit', async e => {
     acompanante_menu: acomp ? $('acompMenu').value : '',
     cancion: si ? $('cancion').value.trim() : '',
     mensaje: $('msg').value.trim(),
-    web: $('web').value
+    web: $('web').value,
+    t: String(Date.now() - PAGINA_ABIERTA)
   });
 
   let saved = false;
@@ -577,6 +587,8 @@ form.addEventListener('submit', async e => {
       saved = true;
     } catch(x){
       send.disabled = false; send.textContent = 'Enviar mi respuesta';
+      if (x.message === 'plazo_cerrado') return showErr(PLAZO_CERRADO);
+      if (x.message === 'demasiados') return showErr('Ahora mismo estamos recibiendo muchas respuestas a la vez. Espera unos minutos y vuelve a intentarlo, por favor.');
       return showErr('No hemos podido guardar tu respuesta. Revisa la conexión y vuelve a intentarlo; si sigue fallando, escríbenos por WhatsApp.');
     }
     send.disabled = false; send.textContent = 'Enviar mi respuesta';

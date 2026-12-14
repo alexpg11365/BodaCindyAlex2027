@@ -14,7 +14,19 @@
 // público en GitHub): se guardan en Configuración del proyecto → Propiedades
 // del script, con la propiedad AVISAR_TAMBIEN_A y los correos separados por comas.
 // Ver CONFIGURAR-FORMULARIO.md.
+// (Alternativa: en la copia del script que hay en Google, que es privada, se
+// pueden escribir aquí. En GitHub esta lista debe quedarse vacía.)
+const AVISAR_TAMBIEN_A_PRIVADO = [];
 const ENVIAR_EMAIL = true;
+
+// Último momento para confirmar (hora de España). Después el formulario se cierra.
+const FECHA_LIMITE = new Date('2027-07-25T23:59:59+02:00');
+
+// Protección contra envíos masivos (bots o bromas).
+const MAX_ENVIOS_10_MIN = 40;   // respuestas como máximo cada 10 minutos
+const MAX_ENVIOS_DIA = 300;     // respuestas como máximo al día
+const TIEMPO_MINIMO_MS = 3000;  // una persona tarda al menos unos segundos en rellenarlo
+const MENUS = ['Normal', 'Vegetariano', 'Vegano', 'Infantil'];
 // ==========================================================
 
 const HOJA = 'Confirmaciones';
@@ -43,8 +55,13 @@ function doGet() {
 function doPost(e) {
   const p = (e && e.parameter) || {};
 
-  // Campo trampa para bots: una persona nunca lo rellena.
+  // Campo trampa para bots: una persona nunca lo rellena. Y una persona tarda
+  // unos segundos en rellenar el formulario; un bot lo envía al instante.
+  // A los bots se les responde "ok" para que no insistan, pero no se guarda nada.
   if (p.web) return json_({ ok: true });
+  if (p.t !== undefined && !(Number(p.t) >= TIEMPO_MINIMO_MS)) return json_({ ok: true });
+
+  if (new Date() > FECHA_LIMITE) return json_({ ok: false, error: 'plazo_cerrado' });
 
   const nombre = limpiar_(p.nombre, 120);
   const viene = p.asistencia === 'si' ? 'Sí' : p.asistencia === 'no' ? 'No' : '';
@@ -57,10 +74,10 @@ function doPost(e) {
   const fila = [
     new Date(), '', nombre, viene, si ? (acomp ? 2 : 1) : 0,
     si ? limpiar_(p.alergias, 300) : '',
-    si ? limpiar_(p.menu, 20) : '',
+    si ? menu_(p.menu) : '',
     acomp ? limpiar_(p.acompanante_nombre, 120) : '',
     acomp ? limpiar_(p.acompanante_alergias, 300) : '',
-    acomp ? limpiar_(p.acompanante_menu, 20) : '',
+    acomp ? menu_(p.acompanante_menu) : '',
     si ? limpiar_(p.cancion, 150) : '',
     limpiar_(p.mensaje, 1000),
     id
@@ -70,6 +87,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    if (!dentroDelLimite_()) return json_({ ok: false, error: 'demasiados' });
     const hoja = obtenerHoja_(SpreadsheetApp.getActiveSpreadsheet());
     const filaExistente = buscarPorId_(hoja, id);
     if (filaExistente) {
@@ -92,6 +110,24 @@ function doPost(e) {
 }
 
 // ---------------------------------------------------------------------------
+
+/** Solo se aceptan los menús de la lista; cualquier otro valor cuenta como Normal. */
+function menu_(v) {
+  return MENUS.indexOf(String(v || '')) >= 0 ? String(v) : 'Normal';
+}
+
+/** Cuenta los envíos de los últimos 10 minutos y del día. Se llama con el bloqueo puesto. */
+function dentroDelLimite_() {
+  const cache = CacheService.getScriptCache();
+  const ahora = Date.now();
+  const k10 = 'envios10_' + Math.floor(ahora / 600000);
+  const kDia = 'enviosDia_' + Utilities.formatDate(new Date(ahora), 'Europe/Madrid', 'yyyyMMdd');
+  const n10 = Number(cache.get(k10) || 0), nDia = Number(cache.get(kDia) || 0);
+  if (n10 >= MAX_ENVIOS_10_MIN || nDia >= MAX_ENVIOS_DIA) return false;
+  cache.put(k10, String(n10 + 1), 900);
+  cache.put(kDia, String(nDia + 1), 90000);
+  return true;
+}
 
 function obtenerHoja_(ss) {
   let hoja = ss.getSheetByName(HOJA);
@@ -158,13 +194,16 @@ function limpiar_(v, max) {
 /** Correos adicionales guardados en las propiedades privadas del script. */
 function correosExtra_() {
   const valor = PropertiesService.getScriptProperties().getProperty('AVISAR_TAMBIEN_A') || '';
-  return valor.split(',').map(function (c) { return c.trim(); }).filter(function (c) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c); });
+  return valor.split(',').concat(AVISAR_TAMBIEN_A_PRIVADO).map(function (c) { return c.trim(); }).filter(function (c) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c); });
 }
 
 function avisar_(fila, cambio) {
   const destinatarios = [Session.getEffectiveUser().getEmail()].concat(correosExtra_())
     .filter((v, i, a) => v && a.indexOf(v) === i).join(',');
   if (!destinatarios) return;
+  // Google limita los emails diarios. Si queda poca cuota, no se envía el aviso
+  // (la respuesta ya está guardada en la hoja) para no gastarla toda.
+  if (MailApp.getRemainingDailyQuota() < destinatarios.split(',').length + 3) return;
   const [, , nombre, viene, personas, alergias, menu, acomp, acompAlergias, acompMenu, cancion, mensaje] = fila;
   const asunto = (cambio ? 'Respuesta cambiada: ' : 'Nueva confirmación: ') + nombre + ' (' +
     (viene === 'Sí' ? 'viene, ' + personas + (personas === 1 ? ' persona' : ' personas') : 'no viene') + ')';

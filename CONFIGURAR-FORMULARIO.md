@@ -56,6 +56,16 @@ Al subir el cambio desaparece el aviso de "Formulario en pruebas" y las respuest
 
 Si un invitado cambia su respuesta desde el mismo móvil, se actualiza su fila en vez de crear otra.
 
+## Protecciones del formulario
+
+El script incluye estas protecciones contra bots y envíos masivos (se pueden ajustar al principio de `Code.gs`):
+
+- Como máximo **40 respuestas cada 10 minutos** y **300 al día**. Si se supera, la web pide esperar unos minutos.
+- Se descartan los envíos hechos en **menos de 3 segundos** y los que rellenan el campo oculto trampa.
+- El **menú** solo admite Normal, Vegetariano, Vegano o Infantil.
+- Después del **25 de julio de 2027** el formulario se cierra.
+- Si queda poca **cuota diaria de emails** de Google, la respuesta se guarda igualmente pero no se manda el aviso.
+
 ## Si cambiáis el código más adelante
 
 **Implementar → Gestionar implementaciones** → lápiz ✏️ → **Versión: Nueva versión** → **Implementar**. La URL no cambia.
